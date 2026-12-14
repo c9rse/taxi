@@ -1,0 +1,37 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# SQLite
+mcp-server/library.db
+mcp-server/library.db-journal
+mcp-server/library.db-wal
+mcp-server/library.db-shm
+mcp-server/taxi.db
+mcp-server/taxi.db-journal
+mcp-server/taxi.db-wal
+mcp-server/taxi.db-shm
+*.sqlite
+*.sqlite3
+
+# Секреты
+.env
+.env.local
+.env.*.local
+
+# Next.js / Node.js
+node_modules/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Логи и системные файлы
+*.log
+.DS_Store
+Thumbs.db

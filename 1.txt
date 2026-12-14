@@ -1,0 +1,25 @@
+Окно 1 — Ollama:
+$env:OLLAMA_MODELS='D:\OllamaModels'
+D:\Ollama\ollama.exe serve
+
+
+Окно 2 — MCP:
+cd D:\Projects\book-assistant\mcp-server
+.\.venv\Scripts\python.exe server.py
+
+Окно 3 — Next.js:
+cd D:\Projects\book-assistant\web
+npm.cmd run dev
+
+
+
+
+
+проверка
+foreach ($port in 3000, 8000, 11434) {
+  if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
+    "Порт $port — работает"
+  } else {
+    "Порт $port — не запущен"
+  }
+}

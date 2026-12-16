@@ -17,8 +17,6 @@ DB_PATH = Path(os.environ.get("TAXI_DB", DEFAULT_DB_PATH))
 
 ORDER_STATUSES = ("open", "closed")
 SHIFT_CODES = ("day", "night")
-VEHICLE_STATUSES = ("ok", "breakdown")
-
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS drivers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,8 +31,7 @@ CREATE TABLE IF NOT EXISTS vehicles (
     plate TEXT NOT NULL,
     brand TEXT NOT NULL,
     model TEXT NOT NULL,
-    year INTEGER,
-    status TEXT NOT NULL DEFAULT 'ok'
+    year INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS tariffs (
@@ -80,11 +77,11 @@ SEED_DRIVERS: list[tuple[Any, ...]] = [
 ]
 
 SEED_VEHICLES: list[tuple[Any, ...]] = [
-    ("А123ВС 777", "Toyota", "Camry", 2021, "ok"),
-    ("В456КМ 777", "Kia", "Rio", 2020, "ok"),
-    ("С789ОР 777", "Hyundai", "Solaris", 2022, "breakdown"),
-    ("К567НР 777", "Lada", "Vesta", 2023, "ok"),
-    ("М890СТ 777", "Volkswagen", "Polo", 2019, "ok"),
+    ("А123ВС 777", "Toyota", "Camry", 2021),
+    ("В456КМ 777", "Kia", "Rio", 2020),
+    ("С789ОР 777", "Hyundai", "Solaris", 2022),
+    ("К567НР 777", "Lada", "Vesta", 2023),
+    ("М890СТ 777", "Volkswagen", "Polo", 2019),
 ]
 
 SEED_TARIFFS: list[tuple[Any, ...]] = [
@@ -149,6 +146,9 @@ def init_db() -> None:
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     with connect() as conn:
         conn.executescript(SCHEMA)
+        columns = [row[1] for row in conn.execute("PRAGMA table_info(vehicles)")]
+        if "status" in columns:
+            conn.execute("ALTER TABLE vehicles DROP COLUMN status")
         count = conn.execute("SELECT COUNT(*) FROM drivers").fetchone()[0]
         if count == 0:
             conn.executemany(
@@ -160,8 +160,8 @@ def init_db() -> None:
             )
             conn.executemany(
                 """
-                INSERT INTO vehicles (plate, brand, model, year, status)
-                VALUES (?, ?, ?, ?, ?)
+                INSERT INTO vehicles (plate, brand, model, year)
+                VALUES (?, ?, ?, ?)
                 """,
                 SEED_VEHICLES,
             )
@@ -191,13 +191,23 @@ def init_db() -> None:
             )
 
 
-ORDER_SELECT = """
+def vehicle_status_sql(alias: str) -> str:
+    """SQL-выражение статуса автомобиля."""
+    return (
+        "CASE WHEN EXISTS ("
+        f"SELECT 1 FROM orders bo WHERE bo.vehicle_id = {alias}.id "
+        "AND bo.breakdown != ''"
+        ") THEN 'breakdown' ELSE 'ok' END"
+    )
+
+
+ORDER_SELECT = f"""
     SELECT o.*,
            d.full_name AS driver_name,
            v.plate AS vehicle_plate,
            v.brand AS vehicle_brand,
            v.model AS vehicle_model,
-           v.status AS vehicle_status,
+           {vehicle_status_sql("v")} AS vehicle_status,
            t.name AS tariff_name,
            t.base_fare AS tariff_base_fare,
            t.per_km AS tariff_per_km
@@ -297,7 +307,12 @@ def get_driver(driver_id: int) -> dict[str, Any] | None:
 def get_vehicle(vehicle_id: int) -> dict[str, Any] | None:
     with connect() as conn:
         row = conn.execute(
-            "SELECT * FROM vehicles WHERE id = ?", (vehicle_id,)
+            f"""
+            SELECT v.*, {vehicle_status_sql("v")} AS status
+            FROM vehicles v
+            WHERE v.id = ?
+            """,
+            (vehicle_id,),
         ).fetchone()
     return dict(row) if row else None
 
@@ -394,7 +409,7 @@ def add_prescription(order_id: int, text: str) -> dict[str, Any]:
 
 
 def mark_breakdown(order_id: int, description: str) -> dict[str, Any] | None:
-    """Отмечает поломку: фиксирует её в наряде и ставит автомобиль на ремонт."""
+    """Отмечает поломку в наряде."""
     order = get_order(order_id)
     if order is None:
         return None
@@ -402,10 +417,6 @@ def mark_breakdown(order_id: int, description: str) -> dict[str, Any] | None:
         conn.execute(
             "UPDATE orders SET breakdown = ? WHERE id = ?",
             (description, order_id),
-        )
-        conn.execute(
-            "UPDATE vehicles SET status = 'breakdown' WHERE id = ?",
-            (order["vehicle_id"],),
         )
     return get_order(order_id)
 
@@ -428,7 +439,8 @@ def get_stats(
     with connect() as conn:
         vehicles = conn.execute(
             f"""
-            SELECT v.id, v.plate, v.brand, v.model, v.status,
+            SELECT v.id, v.plate, v.brand, v.model,
+                   {vehicle_status_sql("v")} AS status,
                    COUNT(o.id) AS shifts,
                    COALESCE(SUM(CASE WHEN o.status = 'closed'
                                      THEN o.revenue ELSE 0 END), 0) AS revenue
@@ -461,34 +473,15 @@ def get_stats(
 
 
 def cleanup_test_orders() -> int:
-    """Удаляет временные наряды check.py и возвращает их автомобили в строй.
-
-    Наряды check.py создаются на датах с 2030-01-01. После удаления статус
-    автомобиля пересчитывается по реальным нарядам: неисправен, только если
-    по нему есть отметка о поломке.
-    """
+    """Удаляет временные наряды check.py и возвращает их автомобили в строй."""
     with connect() as conn:
         rows = conn.execute(
             "SELECT id, vehicle_id FROM orders WHERE shift_date >= ?",
             ("2030-01-01",),
         ).fetchall()
-        vehicle_ids = {row["vehicle_id"] for row in rows}
         for row in rows:
             conn.execute("DELETE FROM prescriptions WHERE order_id = ?", (row["id"],))
             conn.execute("DELETE FROM orders WHERE id = ?", (row["id"],))
-        for vehicle_id in vehicle_ids:
-            broken = conn.execute(
-                """
-                SELECT 1 FROM orders
-                WHERE vehicle_id = ? AND shift_date < ? AND breakdown != ''
-                LIMIT 1
-                """,
-                (vehicle_id, "2030-01-01"),
-            ).fetchone()
-            conn.execute(
-                "UPDATE vehicles SET status = ? WHERE id = ?",
-                ("breakdown" if broken else "ok", vehicle_id),
-            )
     return len(rows)
 
 
@@ -500,7 +493,13 @@ def list_drivers() -> list[dict[str, Any]]:
 
 def list_vehicles() -> list[dict[str, Any]]:
     with connect() as conn:
-        rows = conn.execute("SELECT * FROM vehicles ORDER BY id").fetchall()
+        rows = conn.execute(
+            f"""
+            SELECT v.*, {vehicle_status_sql("v")} AS status
+            FROM vehicles v
+            ORDER BY v.id
+            """
+        ).fetchall()
     return [dict(row) for row in rows]
 
 

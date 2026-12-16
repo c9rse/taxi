@@ -74,7 +74,7 @@ export function OrderForm({
                 disabled={vehicle.status !== "ok"}
               >
                 {vehicle.plate} {vehicle.brand} {vehicle.model}
-                {vehicle.status !== "ok" ? " — неисправен" : ""}
+                {vehicle.status !== "ok" ? " — Поломка" : ""}
               </option>
             ))}
           </select>

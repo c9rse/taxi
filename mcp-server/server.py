@@ -31,7 +31,7 @@ ACADEMY_API_URL = os.environ.get(
     "ACADEMY_API_URL", "https://mocks.academy.sharapov.biz"
 ).rstrip("/")
 ACADEMY_API_FAULT = os.environ.get("ACADEMY_API_FAULT", "").strip("/")
-USER_AGENT = "TaxiParkMCP/1.0 (educational practice project)"
+USER_AGENT = "TaxiRosterMCP/1.0 (educational practice project)"
 HTTP_TIMEOUT = 8.0
 CACHE_TTL = 600.0
 MAX_OUTPUT = 6000
@@ -51,7 +51,7 @@ SHIFT_LABELS = {
 
 VEHICLE_STATUS_LABELS = {
     "ok": "исправен",
-    "breakdown": "неисправен",
+    "breakdown": "Поломка",
 }
 
 WEATHER_CODES = {
@@ -90,6 +90,7 @@ CITIES: dict[str, tuple[str, float, float]] = {
     "санкт-петербург": ("Санкт-Петербург", 59.9343, 30.3351),
     "казань": ("Казань", 55.7963, 49.1088),
     "новосибирск": ("Новосибирск", 55.0084, 82.9357),
+    "омск": ("Омск", 54.9885, 73.3242),
     "екатеринбург": ("Екатеринбург", 56.8389, 60.6057),
     "краснодар": ("Краснодар", 45.0355, 38.9753),
     "сочи": ("Сочи", 43.5855, 39.7231),
@@ -292,8 +293,8 @@ def format_weather(data: dict[str, Any]) -> str:
 
 def create_server(token: str) -> MCPServer:
     server = MCPServer(
-        name="taxi-park",
-        title="Такси-парк: наряды водителей",
+        name="taxi-roster",
+        title="TaxiRoster",
         version="1.0.0",
         instructions=(
             "Наряды водителей таксопарка: назначение и закрытие смен, "

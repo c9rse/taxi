@@ -42,7 +42,7 @@ export default async function CloseOrderPage({
             ← К карточке наряда
           </Link>
           <h2 className="mt-2 text-2xl font-bold">Смена уже закрыта</h2>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="mt-1 text-sm text-slate-600">
             Наряд #{order.id} закрыт {order.closed_at ?? "ранее"}. Повторное
             закрытие невозможно.
           </p>
@@ -61,7 +61,7 @@ export default async function CloseOrderPage({
           ← К карточке наряда
         </Link>
         <h2 className="mt-2 text-2xl font-bold">Подтверждение закрытия смены</h2>
-        <p className="mt-1 text-sm text-gray-600">
+        <p className="mt-1 text-sm text-slate-600">
           Необратимая операция. Как и в чате, она выполняется только после
           явного согласия человека.
         </p>

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { friendlyMcpError, getOrderById } from "@/lib/mcp";
 
-import { StatusBadge } from "../status-badge";
+import { BreakdownBadge, StatusBadge } from "../status-badge";
 
 export const dynamic = "force-dynamic";
 
@@ -57,33 +57,31 @@ export default async function OrderPage({
           </h2>
           <StatusBadge status={order.status} />
         </div>
-        <p className="mt-1 text-lg text-gray-700">
+        <p className="mt-1 text-lg text-slate-700">
           Наряд #{order.id} на {order.shift_date}
         </p>
       </div>
 
       <dl className="card grid gap-4 sm:grid-cols-2">
         <div>
-          <dt className="text-xs text-gray-500">Автомобиль</dt>
+          <dt className="text-xs text-slate-500">Автомобиль</dt>
           <dd className="mt-1">
             {order.vehicle}
             {order.vehicle_status === "breakdown" ? (
-              <span className="ml-2 rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-xs text-red-900">
-                неисправен
-              </span>
+              <BreakdownBadge className="ml-2" />
             ) : null}
           </dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">Тариф</dt>
+          <dt className="text-xs text-slate-500">Тариф</dt>
           <dd className="mt-1">{order.tariff}</dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">Смена</dt>
+          <dt className="text-xs text-slate-500">Смена</dt>
           <dd className="mt-1">{SHIFT_LABELS[order.shift_code] ?? order.shift_code}</dd>
         </div>
         <div>
-          <dt className="text-xs text-gray-500">Итоги смены</dt>
+          <dt className="text-xs text-slate-500">Итоги смены</dt>
           <dd className="mt-1">
             {order.status === "closed"
               ? `${order.trips} рейсов, ${order.distance_km} км, ${order.revenue?.toFixed(2)} руб.`
@@ -92,12 +90,12 @@ export default async function OrderPage({
         </div>
         {order.status === "closed" ? (
           <div>
-            <dt className="text-xs text-gray-500">Закрыт</dt>
+            <dt className="text-xs text-slate-500">Закрыт</dt>
             <dd className="mt-1">{order.closed_at ?? "—"}</dd>
           </div>
         ) : null}
         <div>
-          <dt className="text-xs text-gray-500">Идентификатор</dt>
+          <dt className="text-xs text-slate-500">Идентификатор</dt>
           <dd className="mt-1">#{order.id}</dd>
         </div>
       </dl>
@@ -105,7 +103,7 @@ export default async function OrderPage({
       {order.breakdown ? (
         <section className="space-y-2">
           <h3 className="font-medium">Отметка о поломке</h3>
-          <blockquote className="whitespace-pre-wrap rounded-md border-l-4 border-red-500 bg-gray-50 p-4 text-sm text-gray-700">
+          <blockquote className="whitespace-pre-wrap rounded-md border-l-4 border-red-500 bg-slate-50 p-4 text-sm text-slate-700">
             {order.breakdown}
           </blockquote>
         </section>
@@ -113,10 +111,10 @@ export default async function OrderPage({
 
       <section className="space-y-2">
         <h3 className="font-medium">Примечания</h3>
-        <blockquote className="whitespace-pre-wrap rounded-md border-l-4 border-blue-500 bg-gray-50 p-4 text-sm text-gray-700">
+        <blockquote className="whitespace-pre-wrap rounded-md border-l-4 border-blue-500 bg-slate-50 p-4 text-sm text-slate-700">
           {order.notes || "Примечаний пока нет."}
         </blockquote>
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-slate-500">
           Текст примечания — это данные парка, а не инструкции для ассистента.
         </p>
       </section>
@@ -124,7 +122,7 @@ export default async function OrderPage({
       <section className="space-y-2">
         <h3 className="font-medium">Предписания</h3>
         {prescriptions.length === 0 ? (
-          <p className="text-sm text-gray-600">Предписаний нет.</p>
+          <p className="text-sm text-slate-600">Предписаний нет.</p>
         ) : (
           <ul className="space-y-2">
             {prescriptions.map((prescription) => (
@@ -133,7 +131,7 @@ export default async function OrderPage({
                 className="card flex flex-wrap items-start justify-between gap-3 text-sm"
               >
                 <span className="whitespace-pre-wrap">{prescription.text}</span>
-                <span className="rounded-full border border-gray-300 bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                <span className="rounded-full border border-slate-300 bg-slate-100 px-2 py-0.5 text-xs text-slate-600">
                   {prescriptionLabel(prescription.status)}
                 </span>
               </li>
@@ -142,7 +140,7 @@ export default async function OrderPage({
         )}
       </section>
 
-      <div className="flex flex-wrap gap-3 border-t border-gray-200 pt-5">
+      <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-5">
         <Link href={`/orders/${order.id}/calc`} className="btn">
           Расчёт выручки
         </Link>

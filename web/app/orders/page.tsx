@@ -3,7 +3,7 @@ import Link from "next/link";
 import { friendlyMcpError, getOrders, getReference } from "@/lib/mcp";
 import type { Order, ReferencePayload } from "@/types";
 
-import { StatusBadge } from "./status-badge";
+import { BreakdownBadge, StatusBadge } from "./status-badge";
 
 export const dynamic = "force-dynamic";
 
@@ -16,23 +16,21 @@ function OrderCard({ order }: { order: Order }) {
   return (
     <Link
       href={`/orders/${order.id}`}
-      className="card flex h-full flex-col hover:border-blue-400"
+      className="card flex h-full flex-col hover:border-black"
     >
       <div className="flex items-start justify-between gap-3">
         <h2 className="text-lg font-semibold leading-snug">
           {order.driver_name}
         </h2>
-        <StatusBadge status={order.status} />
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
+          <StatusBadge status={order.status} />
+          {order.breakdown ? <BreakdownBadge /> : null}
+        </div>
       </div>
-      <p className="mt-1 text-sm text-gray-600">
+      <p className="mt-1 text-sm text-slate-600">
         Наряд #{order.id} · {order.shift_date}
       </p>
-      {order.breakdown ? (
-        <span className="mt-2 inline-flex w-fit rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-xs font-medium text-red-900">
-          Поломка
-        </span>
-      ) : null}
-      <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs text-gray-500">
+      <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-4 text-xs text-slate-500">
         <span>{order.vehicle}</span>
         <span>{order.tariff}</span>
         <span>{SHIFT_LABELS[order.shift_code] ?? order.shift_code}</span>
@@ -62,30 +60,24 @@ function UtilizationCard({
   return (
     <section className="card">
       <h3 className="font-medium">Загрузка автомобилей</h3>
-      <ul className="mt-3 space-y-2 text-sm">
+      <ul className="mt-3 divide-y divide-slate-100 text-sm">
         {rows.map(({ vehicle, shifts, revenue }) => (
           <li
             key={vehicle.id}
-            className="flex flex-wrap justify-between gap-x-4 gap-y-1"
+            className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0"
           >
             <span>
               {vehicle.plate} {vehicle.brand} {vehicle.model}
               {vehicle.status === "breakdown" ? (
-                <span className="ml-2 rounded-full border border-red-300 bg-red-100 px-2 py-0.5 text-xs text-red-900">
-                  неисправен
-                </span>
+              <BreakdownBadge className="ml-2" />
               ) : null}
             </span>
-            <span className="text-gray-500">
+            <span className="text-slate-500">
               нарядов: {shifts}, выручка: {revenue.toFixed(2)} руб.
             </span>
           </li>
         ))}
       </ul>
-      <p className="mt-3 text-xs text-gray-500">
-        Панель считает показатели по данным ресурса taxi://orders; тот же расчёт
-        доступен инструментом get_stats в чате.
-      </p>
     </section>
   );
 }
@@ -112,11 +104,7 @@ export default async function OrdersPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold">Наряды водителей</h2>
-          <p className="mt-1 text-sm text-gray-600">
-            Данные прочитаны из ресурса <code>taxi://orders</code>.
-            {error ? null : ` Записей: ${orders.length}.`}
-          </p>
+          <h2 className="text-2xl font-bold">График водителей</h2>
         </div>
         <Link href="/orders/new" className="btn">
           Назначить смену
@@ -129,7 +117,7 @@ export default async function OrdersPage() {
           <p className="mt-1">{error}</p>
         </div>
       ) : orders.length === 0 ? (
-        <p className="card text-gray-700">
+        <p className="card text-slate-600">
           Нарядов пока нет. Назначьте первую смену.
         </p>
       ) : (

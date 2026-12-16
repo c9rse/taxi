@@ -93,19 +93,6 @@ export interface ToolResult {
   isError: boolean;
 }
 
-export interface PromptArgument {
-  name: string;
-  description?: string;
-  required?: boolean;
-}
-
-export interface PromptInfo {
-  name: string;
-  title?: string;
-  description?: string;
-  arguments: PromptArgument[];
-}
-
 export interface ActionResult {
   error?: string;
 }

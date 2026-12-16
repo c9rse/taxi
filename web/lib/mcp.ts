@@ -6,7 +6,6 @@ import type {
   ConnectionState,
   Order,
   OrdersPayload,
-  PromptInfo,
   ReferencePayload,
   ToolResult,
 } from "@/types";
@@ -138,47 +137,6 @@ export async function getOrderById(id: number): Promise<Order | null> {
 
 export async function getReference(): Promise<ReferencePayload> {
   return readJsonResource<ReferencePayload>("taxi://reference");
-}
-
-export async function getPrompts(): Promise<PromptInfo[]> {
-  const client = await openMcp();
-  try {
-    const result = await client.experimental_listPrompts();
-    return result.prompts.map((prompt) => ({
-      name: prompt.name,
-      title: prompt.title,
-      description: prompt.description,
-      arguments: (prompt.arguments ?? []).map((argument) => ({
-        name: argument.name,
-        description: argument.description,
-        required: argument.required ?? false,
-      })),
-    }));
-  } finally {
-    await closeMcp(client);
-  }
-}
-
-export async function renderPrompt(
-  name: string,
-  args: Record<string, string>,
-): Promise<string> {
-  const client = await openMcp();
-  try {
-    const result = await client.experimental_getPrompt({
-      name,
-      arguments: args,
-    });
-    return result.messages
-      .map((message) => {
-        const content = message.content;
-        return content.type === "text" ? content.text : "";
-      })
-      .filter(Boolean)
-      .join("\n\n");
-  } finally {
-    await closeMcp(client);
-  }
 }
 
 export async function checkMcpConnection(): Promise<ConnectionState> {

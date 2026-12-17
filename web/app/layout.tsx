@@ -4,7 +4,6 @@ import Link from "next/link";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "TaxiRoster",
   description:
     "Веб-ассистент таксопарка на Next.js и собственном MCP-сервере.",
 };

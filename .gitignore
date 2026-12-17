@@ -35,3 +35,7 @@ next-env.d.ts
 *.log
 .DS_Store
 Thumbs.db
+
+# Оффлайн-запуск на защите (не пушить)
+OllamaSetup.exe
+ollama-models/

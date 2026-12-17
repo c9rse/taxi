@@ -60,15 +60,6 @@ h3 {
   box-shadow: 0 6px 20px rgb(15 23 42 / 0.1);
 }
 
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid #0f172a;
-  outline-offset: 2px;
-}
-
 .input::placeholder,
 input::placeholder {
   color: #94a3b8;

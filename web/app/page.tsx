@@ -1,8 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import { checkMcpConnection } from "@/lib/mcp";
-
 export const dynamic = "force-dynamic";
 
 const sections = [
@@ -32,9 +30,7 @@ const sections = [
   },
 ];
 
-export default async function HomePage() {
-  const mcp = await checkMcpConnection();
-
+export default function HomePage() {
   return (
     <div className="space-y-6">
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -63,29 +59,6 @@ export default async function HomePage() {
         ))}
       </section>
 
-      {!mcp.ok && (
-        <div className="flex items-start gap-3 rounded-xl border border-amber-300/70 bg-amber-50 p-4 text-sm text-amber-900 shadow-sm">
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={1.8}
-            stroke="currentColor"
-            className="mt-0.5 h-5 w-5 shrink-0 text-amber-500"
-            aria-hidden="true"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z"
-            />
-          </svg>
-          <p>
-            Панель откроется, но списки и формы будут показывать сообщение об
-            ошибке, пока MCP-сервер не запущен. Инструкция — в README.md.
-          </p>
-        </div>
-      )}
     </div>
   );
 }

@@ -8,25 +8,25 @@ const sections = [
     href: "/orders",
     title: "График водителей",
     text: "Смены парка" + "\n" + "Статус водителя" + "\n" + "Итоги дня",
-    img: "/images/orders.png",
+    img: "/images/orders.svg",
   },
   {
     href: "/orders/new",
     title: "Назначить смену",
     text: "Дата смены" + "\n" + "Водитель" + "\n" + "Автомобиль и тариф",
-    img: "/images/new.png",
+    img: "/images/new.svg",
   },
   {
     href: "/reference",
     title: "Справочник",
     text: "Водители" + "\n" + "Автомобили" + "\n" + "Тарифы и города",
-    img: "/images/reference.png",
+    img: "/images/reference.svg",
   },
   {
     href: "/chat",
     title: "Чат-ассистент",
     text: "Вопрос словами" + "\n" + "Вызов инструмента" + "\n" + "Ответ модели",
-    img: "/images/chat-yellow.png",
+    img: "/images/chat-yellow.svg",
   },
 ];
 

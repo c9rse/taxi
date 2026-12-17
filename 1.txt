@@ -1,25 +1,21 @@
-Окно 1 — Ollama:
-$env:OLLAMA_MODELS='D:\OllamaModels'
+Окно 1 — Ollama (модель):
+
+cd /d D:\Projects\taxiroster
+set OLLAMA_MODELS=D:\Projects\taxiroster\ollama-models
 D:\Ollama\ollama.exe serve
 
+Окно 2 — MCP-сервер:
 
-Окно 2 — MCP:
-cd D:\Projects\book-assistant\mcp-server
+cd /d D:\Projects\taxiroster\mcp-server
 .\.venv\Scripts\python.exe server.py
+Появится Uvicorn running on http://127.0.0.1:8000. (это у тебя уже работает, если окно не закрыл)
 
-Окно 3 — Next.js:
-cd D:\Projects\book-assistant\web
-npm.cmd run dev
+Окно 3 — панель:
+
+cd /d D:\Projects\taxiroster\web
+npm run dev
 
 
 
 
-
-проверка
-foreach ($port in 3000, 8000, 11434) {
-  if (Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue) {
-    "Порт $port — работает"
-  } else {
-    "Порт $port — не запущен"
-  }
-}
+Появится Local: http://localhost:3000 → открыть её в браузере.

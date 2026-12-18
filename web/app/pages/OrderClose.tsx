@@ -3,20 +3,13 @@ import { notFound } from "next/navigation";
 
 import { friendlyMcpError, getOrderById } from "@/lib/mcp";
 
-import { CloseShiftForm } from "./close-form";
-
-export const dynamic = "force-dynamic";
+import { CloseShiftForm } from "./CloseShiftForm";
 
 function Shell({ children }: { children: React.ReactNode }) {
   return <div className="max-w-xl space-y-6">{children}</div>;
 }
 
-export default async function CloseOrderPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+export default async function CloseOrderPage({ id }: { id: string }) {
   const orderId = Number(id);
   if (!Number.isInteger(orderId) || orderId < 1) notFound();
 

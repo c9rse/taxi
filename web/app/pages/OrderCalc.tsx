@@ -3,8 +3,6 @@ import { notFound } from "next/navigation";
 
 import { friendlyMcpError, getOrderById } from "@/lib/mcp";
 
-export const dynamic = "force-dynamic";
-
 const EXAMPLE_DISTANCES = [10, 25, 50];
 
 function Field({
@@ -22,12 +20,7 @@ function Field({
   );
 }
 
-export default async function CalcOrderPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+export default async function CalcOrderPage({ id }: { id: string }) {
   const orderId = Number(id);
   if (!Number.isInteger(orderId) || orderId < 1) notFound();
 

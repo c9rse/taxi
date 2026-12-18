@@ -1,8 +1,6 @@
 import { friendlyMcpError, getReference } from "@/lib/mcp";
 
-import { OrderForm } from "./order-form";
-
-export const dynamic = "force-dynamic";
+import { OrderForm } from "./OrderForm";
 
 export default async function NewOrderPage() {
   let reference;

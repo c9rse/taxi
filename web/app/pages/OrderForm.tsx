@@ -10,7 +10,7 @@ import type {
   Vehicle,
 } from "@/types";
 
-import { createOrderAction } from "../actions";
+import { createOrderAction } from "./actions";
 
 const inputClassName = "input mt-1";
 

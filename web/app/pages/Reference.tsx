@@ -1,8 +1,6 @@
 import { NEEDS_APPROVAL } from "@/lib/approvals";
 import { friendlyMcpError, getReference } from "@/lib/mcp";
-import { BreakdownBadge } from "../orders/status-badge";
-
-export const dynamic = "force-dynamic";
+import { BreakdownBadge } from "./StatusBadge";
 
 export default async function ReferencePage() {
   let reference;

@@ -1,6 +1,4 @@
-import Chat from "./chat";
-
-export const dynamic = "force-dynamic";
+import Chat from "./ChatView";
 
 export default function ChatPage() {
   return (

@@ -3,9 +3,7 @@ import Link from "next/link";
 import { friendlyMcpError, getOrders, getReference } from "@/lib/mcp";
 import type { Order, ReferencePayload } from "@/types";
 
-import { BreakdownBadge, StatusBadge } from "./status-badge";
-
-export const dynamic = "force-dynamic";
+import { BreakdownBadge, StatusBadge } from "./StatusBadge";
 
 const SHIFT_LABELS: Record<string, string> = {
   day: "дневная",

@@ -3,9 +3,7 @@ import { notFound } from "next/navigation";
 
 import { friendlyMcpError, getOrderById } from "@/lib/mcp";
 
-import { BreakdownBadge, StatusBadge } from "../status-badge";
-
-export const dynamic = "force-dynamic";
+import { BreakdownBadge, StatusBadge } from "./StatusBadge";
 
 const SHIFT_LABELS: Record<string, string> = {
   day: "дневная",
@@ -30,12 +28,7 @@ function Field({
   );
 }
 
-export default async function OrderPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+export default async function OrderPage({ id }: { id: string }) {
   const orderId = Number(id);
   if (!Number.isInteger(orderId) || orderId < 1) notFound();
 

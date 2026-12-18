@@ -4,7 +4,7 @@ import { useActionState } from "react";
 
 import type { ActionResult } from "@/types";
 
-import { closeShiftAction } from "../../actions";
+import { closeShiftAction } from "./actions";
 
 export function CloseShiftForm({
   orderId,

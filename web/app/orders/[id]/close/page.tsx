@@ -7,6 +7,10 @@ import { CloseShiftForm } from "./close-form";
 
 export const dynamic = "force-dynamic";
 
+function Shell({ children }: { children: React.ReactNode }) {
+  return <div className="max-w-xl space-y-6">{children}</div>;
+}
+
 export default async function CloseOrderPage({
   params,
 }: {
@@ -14,9 +18,7 @@ export default async function CloseOrderPage({
 }) {
   const { id } = await params;
   const orderId = Number(id);
-  if (!Number.isInteger(orderId) || orderId < 1) {
-    notFound();
-  }
+  if (!Number.isInteger(orderId) || orderId < 1) notFound();
 
   let order;
   try {
@@ -29,19 +31,13 @@ export default async function CloseOrderPage({
       </div>
     );
   }
-
-  if (!order) {
-    notFound();
-  }
+  if (!order) notFound();
 
   if (order.status === "closed") {
     return (
-      <div className="max-w-xl space-y-6">
+      <Shell>
         <div>
-          <Link href={`/orders/${order.id}`} className="link text-sm">
-            ← К карточке наряда
-          </Link>
-          <h2 className="mt-2 text-2xl font-bold">Смена уже закрыта</h2>
+          <h2 className="text-2xl font-bold">Смена уже закрыта</h2>
           <p className="mt-1 text-sm text-slate-600">
             Наряд #{order.id} закрыт {order.closed_at ?? "ранее"}. Повторное
             закрытие невозможно.
@@ -50,17 +46,14 @@ export default async function CloseOrderPage({
         <Link href={`/orders/${order.id}`} className="btn">
           Вернуться к карточке
         </Link>
-      </div>
+      </Shell>
     );
   }
 
   return (
-    <div className="max-w-xl space-y-6">
+    <Shell>
       <div>
-        <Link href={`/orders/${order.id}`} className="link text-sm">
-          ← К карточке наряда
-        </Link>
-        <h2 className="mt-2 text-2xl font-bold">Подтверждение закрытия смены</h2>
+        <h2 className="text-2xl font-bold">Подтверждение закрытия смены</h2>
         <p className="mt-1 text-sm text-slate-600">
           Необратимая операция. Как и в чате, она выполняется только после
           явного согласия человека.
@@ -71,6 +64,6 @@ export default async function CloseOrderPage({
         driverName={order.driver_name}
         shiftDate={order.shift_date}
       />
-    </div>
+    </Shell>
   );
 }

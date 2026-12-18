@@ -2,6 +2,7 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
+set "PYTHONUTF8=1"
 
 echo ==============================================
 echo   TaxiRoster - запуск и проверка всего стека
@@ -49,7 +50,7 @@ if not exist "%PY%" set "PY=python"
 curl -s -m 2 http://127.0.0.1:8000/mcp >nul 2>&1
 if errorlevel 1 (
   echo [*] Запуск MCP-сервера...
-  start "MCP-server" cmd /k "cd /d %~dp0mcp-server && set PYTHONUTF8=1 && %PY% server.py"
+  start "MCP-server" cmd /k "cd /d %~dp0mcp-server && %PY% server.py"
 ) else (
   echo [v] MCP-сервер уже запущен
 )

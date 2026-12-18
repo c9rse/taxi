@@ -34,9 +34,9 @@ function OrderCard({ order }: { order: Order }) {
         <span>{order.vehicle}</span>
         <span>{order.tariff}</span>
         <span>{SHIFT_LABELS[order.shift_code] ?? order.shift_code}</span>
-        {order.revenue !== null ? (
+        {order.revenue !== null && (
           <span>Выручка: {order.revenue.toFixed(2)} руб.</span>
-        ) : null}
+        )}
       </div>
     </Link>
   );
@@ -49,34 +49,33 @@ function UtilizationCard({
   orders: Order[];
   reference: ReferencePayload;
 }) {
-  const rows = reference.vehicles.map((vehicle) => {
-    const own = orders.filter((order) => order.vehicle_id === vehicle.id);
-    const revenue = own
-      .filter((order) => order.status === "closed" && order.revenue !== null)
-      .reduce((sum, order) => sum + (order.revenue ?? 0), 0);
-    return { vehicle, shifts: own.length, revenue };
-  });
-
   return (
     <section className="card">
       <h3 className="font-medium">Загрузка автомобилей</h3>
       <ul className="mt-3 divide-y divide-slate-100 text-sm">
-        {rows.map(({ vehicle, shifts, revenue }) => (
-          <li
-            key={vehicle.id}
-            className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0"
-          >
-            <span>
-              {vehicle.plate} {vehicle.brand} {vehicle.model}
-              {vehicle.status === "breakdown" ? (
-              <BreakdownBadge className="ml-2" />
-              ) : null}
-            </span>
-            <span className="text-slate-500">
-              нарядов: {shifts}, выручка: {revenue.toFixed(2)} руб.
-            </span>
-          </li>
-        ))}
+        {reference.vehicles.map((vehicle) => {
+          const own = orders.filter((o) => o.vehicle_id === vehicle.id);
+          const revenue = own
+            .filter((o) => o.status === "closed" && o.revenue !== null)
+            .reduce((sum, o) => sum + (o.revenue ?? 0), 0);
+
+          return (
+            <li
+              key={vehicle.id}
+              className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2 first:pt-0 last:pb-0"
+            >
+              <span>
+                {vehicle.plate} {vehicle.brand} {vehicle.model}
+                {vehicle.status === "breakdown" && (
+                  <BreakdownBadge className="ml-2" />
+                )}
+              </span>
+              <span className="text-slate-500">
+                нарядов: {own.length}, выручка: {revenue.toFixed(2)} руб.
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
@@ -84,28 +83,20 @@ function UtilizationCard({
 
 export default async function OrdersPage() {
   let orders: Order[] = [];
-  let error: string | null = null;
   let reference: ReferencePayload | null = null;
+  let error: string | null = null;
 
   try {
     orders = await getOrders();
+    reference = await getReference();
   } catch (cause) {
     error = friendlyMcpError(cause);
-  }
-  if (!error) {
-    try {
-      reference = await getReference();
-    } catch {
-      reference = null;
-    }
   }
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold">График водителей</h2>
-        </div>
+        <h2 className="text-2xl font-bold">График водителей</h2>
         <Link href="/orders/new" className="btn">
           Назначить смену
         </Link>
@@ -128,9 +119,9 @@ export default async function OrdersPage() {
         </div>
       )}
 
-      {!error && reference ? (
+      {!error && reference && (
         <UtilizationCard orders={orders} reference={reference} />
-      ) : null}
+      )}
     </div>
   );
 }

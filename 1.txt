@@ -10,6 +10,9 @@ cd /d D:\Projects\taxiroster\mcp-server
 .\.venv\Scripts\python.exe server.py
 Появится Uvicorn running on http://127.0.0.1:8000. (это у тебя уже работает, если окно не закрыл)
 
+cd /d D:\Projects\taxiroster\mcp-server
+.\.venv\Scripts\python.exe server.py
+
 Окно 3 — панель:
 
 cd /d D:\Projects\taxiroster\web

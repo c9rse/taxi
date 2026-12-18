@@ -17,11 +17,11 @@ export default async function ReferencePage() {
     );
   }
 
+  const { external_service: ext, limits } = reference;
+
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-2xl font-bold">Справочник</h2>
-      </div>
+      <h2 className="text-2xl font-bold">Справочник</h2>
 
       <section className="grid gap-4 md:grid-cols-2">
         <div className="card">
@@ -114,33 +114,25 @@ export default async function ReferencePage() {
         <dl className="mt-3 grid gap-3 text-sm sm:grid-cols-2">
           <div>
             <dt className="text-xs text-slate-500">Адрес</dt>
-            <dd className="mt-1 break-all">
-              {reference.external_service.base_url}
-            </dd>
+            <dd className="mt-1 break-all">{ext.base_url}</dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Путь прогноза</dt>
             <dd className="mt-1">
-              <code>{reference.external_service.forecast_path}</code>
+              <code>{ext.forecast_path}</code>
             </dd>
           </div>
           <div className="sm:col-span-2">
             <dt className="text-xs text-slate-500">Что даёт</dt>
-            <dd className="mt-1">
-              {reference.external_service.description}
-            </dd>
+            <dd className="mt-1">{ext.description}</dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Таймаут</dt>
-            <dd className="mt-1">
-              {reference.external_service.timeout_seconds} секунд
-            </dd>
+            <dd className="mt-1">{ext.timeout_seconds} секунд</dd>
           </div>
           <div>
             <dt className="text-xs text-slate-500">Кэш</dt>
-            <dd className="mt-1">
-              {reference.external_service.cache_ttl_seconds} секунд
-            </dd>
+            <dd className="mt-1">{ext.cache_ttl_seconds} секунд</dd>
           </div>
           <div className="sm:col-span-2">
             <dt className="text-xs text-slate-500">Требует подтверждения</dt>
@@ -152,16 +144,10 @@ export default async function ReferencePage() {
       <section className="card text-sm text-slate-700">
         <h3 className="font-medium text-slate-900">Ограничения сервера</h3>
         <ul className="mt-3 list-disc space-y-1 pl-5">
-          <li>
-            Вывод инструмента: до {reference.limits.max_output_chars} символов.
-          </li>
-          <li>
-            Примечания к наряду: до {reference.limits.max_notes_chars} символов.
-          </li>
-          <li>Поиск по нарядам: до {reference.limits.search_limit} записей.</li>
-          <li>
-            Погода: до {reference.limits.external_limit} городов в справочнике.
-          </li>
+          <li>Вывод инструмента: до {limits.max_output_chars} символов.</li>
+          <li>Примечания к наряду: до {limits.max_notes_chars} символов.</li>
+          <li>Поиск по нарядам: до {limits.search_limit} записей.</li>
+          <li>Погода: до {limits.external_limit} городов в справочнике.</li>
         </ul>
       </section>
     </div>

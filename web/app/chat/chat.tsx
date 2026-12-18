@@ -24,14 +24,9 @@ const TOOL_LABELS: Record<string, string> = {
   add_prescription: "Выдача предписания",
 };
 
-function toolLabel(name: string): string {
-  return TOOL_LABELS[name] ?? name;
-}
+const toolLabel = (name: string) => TOOL_LABELS[name] ?? name;
 
-function toolStateLabel(
-  part: DynamicToolUIPart,
-  outputIsError: boolean,
-): string {
+function toolStateLabel(part: DynamicToolUIPart, outputIsError: boolean) {
   switch (part.state) {
     case "input-streaming":
       return "Аргументы";
@@ -53,9 +48,7 @@ function toolStateLabel(
 }
 
 function formatJson(value: unknown): string {
-  if (value === undefined) {
-    return "";
-  }
+  if (value === undefined) return "";
   try {
     return JSON.stringify(value, null, 2);
   } catch {
@@ -64,9 +57,7 @@ function formatJson(value: unknown): string {
 }
 
 function toolOutputText(output: unknown): string {
-  if (typeof output === "string") {
-    return output;
-  }
+  if (typeof output === "string") return output;
   if (output && typeof output === "object") {
     const record = output as Record<string, unknown>;
     for (const key of ["content", "contents"]) {
@@ -80,23 +71,19 @@ function toolOutputText(output: unknown): string {
           )
           .filter(Boolean)
           .join("\n");
-        if (text) {
-          return text;
-        }
+        if (text) return text;
       }
     }
   }
   return formatJson(output);
 }
 
-function toolOutputIsError(output: unknown): boolean {
-  return Boolean(
+const toolOutputIsError = (output: unknown) =>
+  Boolean(
     output &&
       typeof output === "object" &&
-      "isError" in output &&
       (output as { isError?: unknown }).isError === true,
   );
-}
 
 function StatusBadge({ children }: { children: React.ReactNode }) {
   return (
@@ -106,15 +93,8 @@ function StatusBadge({ children }: { children: React.ReactNode }) {
   );
 }
 
-type ConnectionStatus = {
-  ok: boolean;
-  message: string;
-};
-
-type StatusPayload = {
-  mcp: ConnectionStatus;
-  model: ConnectionStatus;
-};
+type ConnectionStatus = { ok: boolean; message: string };
+type StatusPayload = { mcp: ConnectionStatus; model: ConnectionStatus };
 
 function ConnectionBadge({
   label,
@@ -123,29 +103,20 @@ function ConnectionBadge({
   label: string;
   state: ConnectionStatus | null;
 }) {
-  if (!state) {
-    return (
-      <span
-        title="Проверяем связку с MCP-сервером и моделью…"
-        className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs text-slate-500"
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-slate-400" />
-        {label}
-      </span>
-    );
-  }
+  const ok = state?.ok;
+  const color = !state
+    ? "border-slate-200 bg-slate-50 text-slate-500"
+    : ok
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      : "border-red-200 bg-red-50 text-red-700";
+  const dot = !state ? "bg-slate-400" : ok ? "bg-emerald-500" : "bg-red-500";
+
   return (
     <span
-      title={state.message}
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${
-        state.ok
-          ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-          : "border-red-200 bg-red-50 text-red-700"
-      }`}
+      title={state?.message ?? "Проверяем связку с MCP-сервером и моделью…"}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs ${color}`}
     >
-      <span
-        className={`h-1.5 w-1.5 rounded-full ${state.ok ? "bg-emerald-500" : "bg-red-500"}`}
-      />
+      <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
       {label}
     </span>
   );
@@ -176,9 +147,7 @@ function ApprovalState({
           Закрытие смены необратимо. Подтвердите операцию.
         </p>
         {part.approval.requestReason && (
-          <p className="text-xs text-red-800">
-            {part.approval.requestReason}
-          </p>
+          <p className="text-xs text-red-800">{part.approval.requestReason}</p>
         )}
         <div className="flex flex-wrap gap-2">
           <button
@@ -205,7 +174,9 @@ function ApprovalState({
   if (part.state === "approval-responded") {
     return (
       <p
-        className={`mt-2 text-sm ${part.approval.approved ? "text-emerald-700" : "text-red-800"}`}
+        className={`mt-2 text-sm ${
+          part.approval.approved ? "text-emerald-700" : "text-red-800"
+        }`}
       >
         {part.approval.approved
           ? "Человек подтвердил операцию."
@@ -236,7 +207,6 @@ function ToolCallCard({
   onDeny: (approvalId: string) => void;
   disabled: boolean;
 }) {
-  const label = toolLabel(part.toolName);
   const dangerous = requiresApproval(part.toolName);
   const input = formatJson(part.input);
   const output =
@@ -253,7 +223,7 @@ function ToolCallCard({
       }`}
     >
       <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium">{label}</span>
+        <span className="text-sm font-medium">{toolLabel(part.toolName)}</span>
         <code className="rounded bg-white px-1.5 py-0.5 text-xs text-slate-500 ring-1 ring-slate-200">
           {part.toolName}
         </code>
@@ -290,7 +260,9 @@ function ToolCallCard({
       {output && (
         <div className="mt-2">
           <p
-            className={`text-xs ${outputIsError ? "text-red-700" : "text-slate-500"}`}
+            className={`text-xs ${
+              outputIsError ? "text-red-700" : "text-slate-500"
+            }`}
           >
             {outputIsError ? "Отказ инструмента" : "Результат"}
           </p>
@@ -341,13 +313,9 @@ export default function Chat() {
     async function loadStatus() {
       try {
         const response = await fetch("/api/status", { cache: "no-store" });
-        if (!response.ok) {
-          throw new Error(String(response.status));
-        }
+        if (!response.ok) throw new Error(String(response.status));
         const data = (await response.json()) as StatusPayload;
-        if (alive) {
-          setConnStatus(data);
-        }
+        if (alive) setConnStatus(data);
       } catch {
         if (alive) {
           setConnStatus({
@@ -375,14 +343,10 @@ export default function Chat() {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
   }, [messages, status]);
 
-  async function submit(text: string) {
+  async function send(text: string) {
     const trimmed = text.trim();
-    if (!trimmed || busy) {
-      return;
-    }
-    if (error) {
-      clearError();
-    }
+    if (!trimmed || busy) return;
+    if (error) clearError();
     await sendMessage({ text: trimmed });
   }
 
@@ -390,40 +354,33 @@ export default function Chat() {
     event.preventDefault();
     const text = input;
     setInput("");
-    void submit(text);
+    void send(text);
   }
 
+  const approve = (approvalId: string) =>
+    void addToolApprovalResponse({ id: approvalId, approved: true });
+
+  const deny = (approvalId: string) =>
+    void addToolApprovalResponse({
+      id: approvalId,
+      approved: false,
+      reason: "Человек отказался в интерфейсе чата.",
+    });
+
   return (
-    <div className="flex min-h-[28rem] flex-1 flex-col gap-3">
+    <div className="flex flex-col gap-3">
       <div
         aria-live="polite"
-        className="card flex-1 space-y-4 overflow-y-auto p-3 sm:p-4"
+        className="max-h-80 min-h-48 space-y-4 overflow-y-auto p-3 sm:p-4"
       >
         {messages.length === 0 && (
-          <div className="mx-auto max-w-xl space-y-3 py-8 text-center">
-            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-black text-white">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                strokeWidth={1.8}
-                stroke="currentColor"
-                className="h-6 w-6"
-                aria-hidden="true"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 0 1-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8Z"
-                />
-              </svg>
-            </span>
+          <div className="mx-auto max-w-xl space-y-3 py-6 text-center">
             <p className="text-xl font-medium text-slate-900">
               Спросите о нарядах или попросите назначить смену
             </p>
             <p className="text-sm text-slate-500">
-              Ассистент ответит данными парка и сам вызовет нужные
-              инструменты MCP.
+              Ассистент ответит данными парка и сам вызовет нужные инструменты
+              MCP.
             </p>
           </div>
         )}
@@ -470,19 +427,8 @@ export default function Chat() {
                         key={`${message.id}-${part.toolCallId}`}
                         part={part}
                         disabled={busy}
-                        onApprove={(approvalId) => {
-                          void addToolApprovalResponse({
-                            id: approvalId,
-                            approved: true,
-                          });
-                        }}
-                        onDeny={(approvalId) => {
-                          void addToolApprovalResponse({
-                            id: approvalId,
-                            approved: false,
-                            reason: "Человек отказался в интерфейсе чата.",
-                          });
-                        }}
+                        onApprove={approve}
+                        onDeny={deny}
                       />
                     );
                   }
@@ -494,9 +440,7 @@ export default function Chat() {
         ))}
 
         {busy && (
-          <p className="text-sm text-slate-500">
-            Ассистент отвечает…
-          </p>
+          <p className="text-sm text-slate-500">Ассистент отвечает…</p>
         )}
         <div ref={endRef} />
       </div>
@@ -522,7 +466,7 @@ export default function Chat() {
               event.preventDefault();
               const text = input;
               setInput("");
-              void submit(text);
+              void send(text);
             }
           }}
           placeholder={
@@ -533,11 +477,7 @@ export default function Chat() {
           className="input resize-y"
         />
         <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="submit"
-            disabled={busy || !input.trim()}
-            className="btn"
-          >
+          <button type="submit" disabled={busy || !input.trim()} className="btn">
             Отправить
           </button>
           {busy && (

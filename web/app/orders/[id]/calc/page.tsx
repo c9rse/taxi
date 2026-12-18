@@ -7,6 +7,21 @@ export const dynamic = "force-dynamic";
 
 const EXAMPLE_DISTANCES = [10, 25, 50];
 
+function Field({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <dt className="text-xs text-slate-500">{label}</dt>
+      <dd className="mt-1">{children}</dd>
+    </div>
+  );
+}
+
 export default async function CalcOrderPage({
   params,
 }: {
@@ -14,9 +29,7 @@ export default async function CalcOrderPage({
 }) {
   const { id } = await params;
   const orderId = Number(id);
-  if (!Number.isInteger(orderId) || orderId < 1) {
-    notFound();
-  }
+  if (!Number.isInteger(orderId) || orderId < 1) notFound();
 
   let order;
   try {
@@ -29,10 +42,7 @@ export default async function CalcOrderPage({
       </div>
     );
   }
-
-  if (!order) {
-    notFound();
-  }
+  if (!order) notFound();
 
   const revenueFor = (distance: number) =>
     (order.tariff_base_fare + order.tariff_per_km * distance).toFixed(2);
@@ -40,9 +50,6 @@ export default async function CalcOrderPage({
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <Link href={`/orders/${order.id}`} className="link text-sm">
-          ← К карточке наряда
-        </Link>
         <h2 className="mt-2 text-2xl font-bold">Расчёт выручки</h2>
         <p className="mt-1 text-slate-700">
           Наряд #{order.id} — {order.driver_name}, {order.shift_date}
@@ -52,14 +59,12 @@ export default async function CalcOrderPage({
       <section className="card space-y-3 text-sm">
         <h3 className="font-medium">Тариф «{order.tariff}»</h3>
         <dl className="grid gap-3 sm:grid-cols-2">
-          <div>
-            <dt className="text-xs text-slate-500">Базовая ставка</dt>
-            <dd className="mt-1">{order.tariff_base_fare.toFixed(2)} руб.</dd>
-          </div>
-          <div>
-            <dt className="text-xs text-slate-500">Цена за километр</dt>
-            <dd className="mt-1">{order.tariff_per_km.toFixed(2)} руб.</dd>
-          </div>
+          <Field label="Базовая ставка">
+            {order.tariff_base_fare.toFixed(2)} руб.
+          </Field>
+          <Field label="Цена за километр">
+            {order.tariff_per_km.toFixed(2)} руб.
+          </Field>
         </dl>
         <p className="rounded-md bg-slate-50 p-3 text-slate-700">
           выручка = базовая ставка + пробег × цена за километр
@@ -72,8 +77,7 @@ export default async function CalcOrderPage({
           <div>
             <p className="text-slate-700">
               Смена закрыта {order.closed_at}: {order.trips} рейсов,{" "}
-              {order.distance_km} км →{" "}
-              <strong>{order.revenue?.toFixed(2)} руб.</strong>
+              {order.distance_km} км → <strong>{order.revenue?.toFixed(2)} руб.</strong>
             </p>
             <p className="mt-2 text-xs text-slate-500">
               Проверка: {order.tariff_base_fare} + {order.tariff_per_km} ×{" "}

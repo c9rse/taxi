@@ -1,0 +1,9 @@
+Окно 1 (Ollama):   cd /d D:\Projects\taxiroster
+                   set OLLAMA_MODELS=D:\Projects\taxiroster\ollama-models
+                   D:\Ollama\ollama.exe serve
+
+Окно 2:  cd /d D:\Projects\taxiroster\mcp-server
+         .\.venv\Scripts\python.exe server.py
+
+Окно 3:  cd /d D:\Projects\taxiroster\web
+         npm run dev

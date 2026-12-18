@@ -1,6 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 
+import chatImg from "../images/chatyellow1.svg";
+import ordersImg from "../images/orders1.svg";
+import plusImg from "../images/plus1.svg";
+import referenceImg from "../images/reference1.svg";
+
 export const dynamic = "force-dynamic";
 
 const sections = [
@@ -8,25 +13,25 @@ const sections = [
     href: "/orders",
     title: "График водителей",
     text: "Смены парка\nСтатус водителя\nИтоги дня",
-    img: "/images/orders1.svg",
+    img: ordersImg,
   },
   {
     href: "/orders/new",
     title: "Назначить смену",
     text: "Дата смены\nВодитель\nАвтомобиль и тариф",
-    img: "/images/plus1.svg",
+    img: plusImg,
   },
   {
     href: "/reference",
     title: "Справочник",
     text: "Водители\nАвтомобили\nТарифы и города",
-    img: "/images/reference1.svg",
+    img: referenceImg,
   },
   {
     href: "/chat",
     title: "Чат-ассистент",
     text: "Вопрос словами\nВызов инструмента\nОтвет модели",
-    img: "/images/chatyellow1.svg",
+    img: chatImg,
   },
 ];
 

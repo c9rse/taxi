@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 
+import githubIcon from "../images/github.svg";
+import logo from "../images/TaxiRoster.svg";
 import "./globals.css";
 
 export const metadata: Metadata = {};
@@ -17,7 +19,7 @@ export default function RootLayout({
             <div className="flex items-center gap-3">
               <Link href="/" className="flex items-center">
                 <Image
-                  src="/images/TaxiRoster.svg"
+                  src={logo}
                   alt="TaxiRoster"
                   width={360}
                   height={64}
@@ -34,7 +36,7 @@ export default function RootLayout({
                 className="inline-flex items-center opacity-50 transition-opacity hover:opacity-100"
               >
                 <Image
-                  src="/images/github.svg"
+                  src={githubIcon}
                   alt=""
                   width={20}
                   height={20}

@@ -39,3 +39,7 @@ Thumbs.db
 # Оффлайн-запуск на защите (не пушить)
 OllamaSetup.exe
 ollama-models/
+
+# Установщики для чистого компьютера (не пушить)
+node-v*.msi
+python-*.exe
